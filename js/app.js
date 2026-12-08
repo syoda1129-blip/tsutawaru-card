@@ -63,7 +63,7 @@
     return `
       <h1 tabindex="-1"><span class="logo">${emoji("💬")}</span><span>つたわる カード</span></h1>
       <p class="lead">${emoji("👇")}<span>どこで つかう？</span></p>
-      <div class="tiles">${tiles}</div>
+      <div class="tiles tiles-scenes">${tiles}</div>
       <div class="sub-actions">
         <button type="button" class="btn sub-btn" data-go="prefs">
           ${emoji("⚙️")}<span>せってい</span>

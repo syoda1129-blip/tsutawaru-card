@@ -23,6 +23,8 @@
   --tint-neutral: #EEEBE4;
   --tint-work: #E4E9F1;
   --tint-travel: #F2E9DD;
+  --tint-food: #E6EDDF;     /* うすい まっちゃ色 */
+  --tint-trouble: #F4E4E0;  /* うすい さくら色 */
 
   --radius: 22px;
   --shadow: 0 1px 2px rgba(35, 33, 30, 0.10), 0 10px 24px -10px rgba(35, 33, 30, 0.28);
@@ -90,6 +92,8 @@ body {
 /* シーンの色（ボタンや見出しに、シーンの名前のクラスをつけると、台に色がつく） */
 .scene-work   { --tint: var(--tint-work); }
 .scene-travel { --tint: var(--tint-travel); }
+.scene-food    { --tint: var(--tint-food); }
+.scene-trouble { --tint: var(--tint-trouble); }
 
 /* ---------- もどる・ホーム（スクロールしても、いつも上にある） ---------- */
 .topbar {
@@ -151,7 +155,7 @@ h1 .plate .emoji { font-size: 1.05em; }
   display: flex;
   align-items: center;
   gap: 0.35em;
-  margin: 0.4em 0 1em;
+  margin: 0.4em 0 0.8em;
   color: var(--ink-soft);
   font-size: 1.1rem;
   letter-spacing: 0.04em;
@@ -210,6 +214,21 @@ h1 .plate .emoji { font-size: 1.05em; }
   font-size: 1.3rem;
   letter-spacing: 0.06em;
 }
+
+/* ホームのシーン：4つを 2れつ×2だん に並べて、スマホでも 1つの画面に ぜんぶ入るようにする */
+.tiles-scenes {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.tiles-scenes .tile {
+  min-height: 6.5rem;
+  padding: 0.9rem 0.5rem 0.8rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+}
+/* iPhone SE（見える高さ 約550px）でも、4つ全部が見えるように、絵の丸を少し小さくする */
+.tiles-scenes .plate { width: 2.4em; height: 2.4em; }
+.tiles-scenes .plate .emoji { font-size: 1.45em; }
 
 /* もどる・ホーム、せってい：ひかえめな、まるいボタン（影なし） */
 .nav-btn,
@@ -357,10 +376,20 @@ h1 .plate .emoji { font-size: 1.05em; }
 /* 広い画面では、まわりを少しあける */
 @media (min-width: 700px) {
   .screen { padding: 28px 24px 64px; }
+  .tiles-scenes { gap: 18px; }
+  .tiles-scenes .tile { min-height: 9rem; font-size: 1.3rem; letter-spacing: 0.06em; }
+  .tiles-scenes .plate { width: 2.9em; height: 2.9em; }
+  .tiles-scenes .plate .emoji { font-size: 1.7em; }
 }
 
 /* はばが せまいスマホ（iPhone SE など）：もどる・ホームの中の すきまを へらして、画面に おさめる */
 @media (max-width: 389px) {
   .topbar-inner { padding-inline: 10px; gap: 8px; }
   .nav-btn { gap: 0.25em; padding-inline: 0.5rem 0.65rem; }
+}
+
+/* とても せまいスマホ（はば360px未満）：シーンの名前が、ボタンに おさまるようにする */
+@media (max-width: 359px) {
+  .tiles-scenes { gap: 10px; }
+  .tiles-scenes .tile { font-size: 1.05rem; letter-spacing: 0; }
 }

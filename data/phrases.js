@@ -13,8 +13,10 @@
 //   kana  : カタカナ読み
 
 const SCENES = [
-  { id: "work",   emoji: "💼", ja: "しごと" },
-  { id: "travel", emoji: "✈️", ja: "りょこう" },
+  { id: "work",    emoji: "💼", ja: "しごと" },
+  { id: "travel",  emoji: "✈️", ja: "りょこう" },
+  { id: "food",    emoji: "🍽️", ja: "ごはん" },        // レストランや カフェで
+  { id: "trouble", emoji: "😥", ja: "こまった とき" }, // しごとでも りょこうでも。助けを もとめる
 ];
 
 const PHRASES = [
@@ -33,4 +35,21 @@ const PHRASES = [
   { id: "water",     scene: "travel", emoji: "💧", en: "Water, please.",           ja: "おみずを ください",              kana: "ウォーター プリーズ" },
   { id: "slowly",    scene: "travel", emoji: "🐢", en: "Please speak slowly.",     ja: "ゆっくり はなして ください",     kana: "プリーズ スピーク スローリー" },
   { id: "help",      scene: "travel", emoji: "🆘", en: "Please help me.",          ja: "たすけて ください",              kana: "プリーズ ヘルプ ミー" },
+
+  // ごはん
+  { id: "this-one",  scene: "food",   emoji: "☝️", en: "This one, please.",        ja: "これを ください",                kana: "ディス ワン プリーズ" },
+  { id: "menu",      scene: "food",   emoji: "📖", en: "A menu, please.",          ja: "メニューを ください",            kana: "ア メニュー プリーズ" },
+  { id: "delicious", scene: "food",   emoji: "😋", en: "It's delicious!",          ja: "おいしいです",                   kana: "イッツ デリシャス" },
+  { id: "cant-eat",  scene: "food",   emoji: "⚠️", en: "I can't eat this.",        ja: "これは たべられません",          kana: "アイ キャント イート ディス" },
+  { id: "to-go",     scene: "food",   emoji: "🥡", en: "To go, please.",           ja: "もちかえりで おねがいします",    kana: "トゥ ゴー プリーズ" },
+  { id: "check",     scene: "food",   emoji: "🧾", en: "Check, please.",           ja: "おかいけい おねがいします",      kana: "チェック プリーズ" },
+
+  // こまった とき
+  { id: "dont-understand", scene: "trouble", emoji: "❓", en: "I don't understand.",     ja: "わかりません",                       kana: "アイ ドント アンダースタンド" },
+  { id: "one-more-time",   scene: "trouble", emoji: "🔁", en: "One more time, please.",  ja: "もう いちど おねがいします",         kana: "ワン モア タイム プリーズ" },
+  { id: "write-down",      scene: "trouble", emoji: "✍️", en: "Please write it down.",   ja: "かいて ください",                    kana: "プリーズ ライト イット ダウン" },
+  { id: "lost",            scene: "trouble", emoji: "🗺️", en: "I'm lost.",               ja: "みちに まよいました",                kana: "アイム ロスト" },
+  { id: "sick",            scene: "trouble", emoji: "🤒", en: "I feel sick.",            ja: "きぶんが わるいです",                kana: "アイ フィール シック" },
+  // 支援者の 電話番号を 書いた カードと いっしょに 見せる（番号は アプリに 入れない）
+  { id: "call",            scene: "trouble", emoji: "📞", en: "Please call this number.", ja: "この ばんごうに でんわして ください", kana: "プリーズ コール ディス ナンバー" },
 ];
