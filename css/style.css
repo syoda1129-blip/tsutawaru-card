@@ -1,0 +1,207 @@
+/* つたわるカード：見た目
+ *
+ * 考え方：ラミネートした「絵カード」を、やわらかい色の台に並べたような見た目にする。
+ * ・ボタンは、ふちの太いカードの形。下に厚みがあり、おすと沈む（一瞬で変わるだけ。アニメーションはなし）
+ * ・色は手がかりの1つ。意味は、かならず絵と文字でも伝える
+ * ・文字は黒に近い色、背景は白に近い色にして、コントラストを高くする
+ */
+
+:root {
+  --bg: #F2EEE4;     /* 台の色（まぶしすぎない白） */
+  --card: #FFFFFF;   /* カードの色 */
+  --ink: #1C1C1C;    /* 文字と、ふちの色 */
+  --line: #CFC8B8;   /* うすい区切り線 */
+  --gray: #5B5B5B;   /* せってい などのボタンのふち */
+
+  /* シーンの色（ふちの色 / 中の色） */
+  --work: #1F5FA6;   --work-tint: #E2EDF9;
+  --travel: #A24A12; --travel-tint: #FBE8D8;
+
+  /* フォント：上から順に、パソコンやスマホに入っているものを使う */
+  --font-ja: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "BIZ UDPGothic", "BIZ UDPゴシック",
+             "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+  --font-ja-bold: "UD Digi Kyokasho N-B", "UD デジタル 教科書体 N-B", var(--font-ja);
+  /* 英語：大文字の I（アイ）と小文字の l（エル）を見分けやすいフォント */
+  --font-en: Verdana, Tahoma, "Segoe UI", sans-serif;
+  /* 絵文字：白黒ではなく、色つきで出す */
+  --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+
+  --radius: 20px;
+}
+
+/* 文字の大きさ：ブラウザの標準（16px）の 1.5 倍 = 24px。
+   ステップ6で「せってい」から3段階に変えられるようにする */
+html { font-size: 150%; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ja);
+  font-size: 1rem;
+  line-height: 1.6;
+  /* 分かち書き：ことばの途中では行をかえず、スペースのところでかえる */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+
+.emoji {
+  font-family: var(--font-emoji);
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ---------- もどる・ホーム（スクロールしても、いつも上にある） ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 2px solid var(--line);
+}
+.topbar-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 16px 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- 画面 ---------- */
+.screen {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0.3em 0 0.4em;
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+/* 画面が変わったとき、読み上げソフトのために見出しへ移る。そのときの、わくは出さない */
+h1:focus { outline: none; }
+h1 .emoji { font-size: 1.2em; }
+
+/* シーンの見出し：シーンの色の名札 */
+.scene-title {
+  display: inline-flex;
+  padding: 0.15em 0.7em 0.15em 0.5em;
+  background: var(--tint);
+  border: 3px solid var(--accent);
+  border-radius: 999px;
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0.2em 0 0.8em;
+  font-size: 1.1rem;
+}
+
+/* ---------- ボタン（カードの形） ---------- */
+.btn {
+  --accent: var(--ink);
+  --tint: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 64px;
+  margin: 0 0 6px;           /* 下の厚みのぶん */
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--tint);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--accent);
+  cursor: pointer;
+  touch-action: manipulation;              /* すばやく2回タップしても、画面を拡大しない */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--accent);
+}
+.btn:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* シーンの色（ボタンや見出しに、シーンの名前のクラスをつけると色がつく） */
+.scene-work   { --accent: var(--work);   --tint: var(--work-tint); }
+.scene-travel { --accent: var(--travel); --tint: var(--travel-tint); }
+
+/* 大きな絵のボタン */
+.tiles {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.tile {
+  flex-direction: column;
+  gap: 0.15em;
+  min-height: 9rem;
+  padding: 1rem;
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+.tile .emoji { font-size: 2.4em; }
+
+.nav-btn { padding-inline: 0.8rem; }
+
+/* せってい など、ひかえめなボタン */
+.sub-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+.sub-btn {
+  --accent: var(--gray);
+  padding-inline: 1.2rem;
+}
+
+/* まだ作っていない画面 */
+.soon {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 1rem 0 0;
+  padding: 1.2rem;
+  background: var(--card);
+  border: 3px dashed var(--gray);
+  border-radius: var(--radius);
+}
+.soon .emoji { font-size: 1.6em; }
+
+/* おしらせ（データが読みこめない、など） */
+.notice {
+  max-width: 760px;
+  margin: 16px auto;
+  padding: 1rem;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+/* 広い画面では、まわりを少しあける */
+@media (min-width: 700px) {
+  .screen { padding: 24px 24px 64px; }
+}
