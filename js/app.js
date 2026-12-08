@@ -35,6 +35,11 @@
     return `<span class="emoji" aria-hidden="true">${esc(e)}</span>`;
   }
 
+  // 絵を、丸い台にのせて出す（台の色は、シーンのクラスで決まる）
+  function plate(e) {
+    return `<span class="plate">${emoji(e)}</span>`;
+  }
+
   function findScene(id) {
     return SCENES.find((s) => s.id === id);
   }
@@ -45,11 +50,11 @@
   function viewHome() {
     const tiles = SCENES.map((s) => `
       <button type="button" class="btn tile scene-${esc(s.id)}" data-go="${esc(s.id)}">
-        ${emoji(s.emoji)}<span>${esc(s.ja)}</span>
+        ${plate(s.emoji)}<span>${esc(s.ja)}</span>
       </button>`).join("");
 
     return `
-      <h1 tabindex="-1">${emoji("💬")}<span>つたわる カード</span></h1>
+      <h1 tabindex="-1"><span class="logo">${emoji("💬")}</span><span>つたわる カード</span></h1>
       <p class="lead">${emoji("👇")}<span>どこで つかう？</span></p>
       <div class="tiles">${tiles}</div>
       <div class="sub-actions">
@@ -63,14 +68,14 @@
   function viewScene(scene) {
     const id = esc(scene.id);
     return `
-      <h1 class="scene-title scene-${id}" tabindex="-1">${emoji(scene.emoji)}<span>${esc(scene.ja)}</span></h1>
+      <h1 class="scene-${id}" tabindex="-1">${plate(scene.emoji)}<span>${esc(scene.ja)}</span></h1>
       <p class="lead">${emoji("👇")}<span>なにを する？</span></p>
       <div class="tiles">
         <button type="button" class="btn tile scene-${id}" data-go="${id}-cards">
-          ${emoji("🃏")}<span>カードを みる</span>
+          ${plate("🃏")}<span>カードを みる</span>
         </button>
         <button type="button" class="btn tile scene-${id}" data-go="${id}-practice">
-          ${emoji("✏️")}<span>れんしゅう する</span>
+          ${plate("✏️")}<span>れんしゅう する</span>
         </button>
       </div>`;
   }
@@ -78,7 +83,7 @@
   // まだ作っていない画面（このあとのステップで作る）
   function viewSoon(icon, title) {
     return `
-      <h1 tabindex="-1">${emoji(icon)}<span>${esc(title)}</span></h1>
+      <h1 tabindex="-1">${plate(icon)}<span>${esc(title)}</span></h1>
       <p class="soon">${emoji("🚧")}<span>いま つくって います</span></p>`;
   }
 
