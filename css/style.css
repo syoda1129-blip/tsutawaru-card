@@ -231,8 +231,106 @@ h1 .plate .emoji { font-size: 1.05em; }
   margin-top: 36px;
 }
 
-/* まだ作っていない画面 */
-.soon {
+/* 英語の文字 */
+.en {
+  font-family: var(--font-en);
+  letter-spacing: 0;
+}
+
+/* ---------- カード一覧 ---------- */
+.cards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.phrase {
+  justify-content: flex-start;
+  gap: 0.7em;
+  min-height: 5.5rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.phrase .plate { width: 2.4em; height: 2.4em; }
+.phrase .plate .emoji { font-size: 1.4em; }
+.phrase-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+.phrase .en {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.phrase .ja {
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* ---------- カード1まい ---------- */
+/* おせない札（ふだ）なので、ボタンとはちがう見た目にする：黒いふちではなく、金の細い線を2本 */
+.card-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.4rem;
+  padding: 1.4rem 1.2rem 1.3rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 0 6px var(--surface),
+    inset 0 0 0 7px var(--gold-soft),
+    0 1px 2px rgba(35, 33, 30, 0.08),
+    0 12px 28px -16px rgba(35, 33, 30, 0.3);
+}
+.card-face .plate { width: 3.6em; height: 3.6em; }
+.card-face .plate .emoji { font-size: 2.2em; }
+.card-face h1 {
+  display: block;
+  margin: 0.4em 0 0;
+  font-family: var(--font-en);
+  /* せまいスマホでは、ことばの途中で切れないように、少し小さくする */
+  font-size: min(1.6rem, 11vw);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.kana {
+  margin: 0.3em 0 0;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+.card-face .ja {
+  align-self: stretch;
+  margin: 0.8em 0 0;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--gold-soft);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+}
+
+/* もういちど・ゆっくり：ならべて置く。せまい画面では、たてに並ぶ */
+.actions {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr));
+  margin-top: 18px;
+}
+.action {
+  flex-direction: column;
+  gap: 0.2em;
+  min-height: 5.5rem;
+  padding-inline: 0.5rem;
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+}
+.action .emoji { font-size: 1.6em; }
+
+/* まだ作っていない画面と、おしらせ（声が出ない、など） */
+.soon,
+.note {
   display: flex;
   align-items: center;
   gap: 0.45em;
@@ -242,7 +340,9 @@ h1 .plate .emoji { font-size: 1.05em; }
   border: 2px dashed var(--ink-soft);
   border-radius: var(--radius);
 }
-.soon .emoji { font-size: 1.5em; }
+.soon .emoji,
+.note .emoji { font-size: 1.5em; }
+.note { margin-top: 18px; }
 
 /* おしらせ（データが読みこめない、など） */
 .notice {
@@ -257,4 +357,10 @@ h1 .plate .emoji { font-size: 1.05em; }
 /* 広い画面では、まわりを少しあける */
 @media (min-width: 700px) {
   .screen { padding: 28px 24px 64px; }
+}
+
+/* はばが せまいスマホ（iPhone SE など）：もどる・ホームの中の すきまを へらして、画面に おさめる */
+@media (max-width: 389px) {
+  .topbar-inner { padding-inline: 10px; gap: 8px; }
+  .nav-btn { gap: 0.25em; padding-inline: 0.5rem 0.65rem; }
 }

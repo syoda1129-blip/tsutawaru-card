@@ -3,7 +3,7 @@
 // しくみ（かんたんな説明）
 // ・このアプリは、1つのページの中で画面を入れかえます。
 // ・いまの画面は、アドレスの「#」のあとの名前で決まります。
-//     例：#home（ホーム）、#work（しごと）、#work-cards（しごとのカード）
+//     例：#home（ホーム）、#work（しごと）、#work-cards（しごとのカード）、#card-hello（カード1まい）
 // ・「もどる」は、いつも1つ上の画面へ。「ホーム」は、ホーム画面へ行きます。
 
 (function () {
@@ -20,6 +20,9 @@
       '<p class="notice">データが よみこめません。data/phrases.js を たしかめて ください。</p>';
     return;
   }
+
+  // 読み上げ（js/speech.js）。読みこめていないときは「声が出ない」としてあつかう
+  const speech = typeof Speech !== "undefined" ? Speech : { available: false, speak: () => false };
 
   // ---------- 小さな道具 ----------
 
@@ -42,6 +45,10 @@
 
   function findScene(id) {
     return SCENES.find((s) => s.id === id);
+  }
+
+  function findPhrase(id) {
+    return PHRASES.find((p) => p.id === id);
   }
 
   // ---------- 画面の中身 ----------
@@ -72,12 +79,55 @@
       <p class="lead">${emoji("👇")}<span>なにを する？</span></p>
       <div class="tiles">
         <button type="button" class="btn tile scene-${id}" data-go="${id}-cards">
-          ${plate("🃏")}<span>カードを みる</span>
+          ${plate("📇")}<span>カードを みる</span>
         </button>
         <button type="button" class="btn tile scene-${id}" data-go="${id}-practice">
           ${plate("✏️")}<span>れんしゅう する</span>
         </button>
       </div>`;
+  }
+
+  // カード一覧：おすと英語が流れて、そのカードの画面へ進む
+  function viewCards(scene) {
+    const id = esc(scene.id);
+    const cards = PHRASES.filter((p) => p.scene === scene.id).map((p) => `
+      <button type="button" class="btn phrase scene-${id}" data-card="${esc(p.id)}">
+        ${plate(p.emoji)}
+        <span class="phrase-text">
+          <span class="en" lang="en">${esc(p.en)}</span>
+          <span class="ja">${esc(p.ja)}</span>
+        </span>
+      </button>`).join("");
+
+    return `
+      <h1 class="scene-${id}" tabindex="-1">${plate("📇")}<span>${esc(scene.ja)}の カード</span></h1>
+      <p class="lead">${emoji("👇")}<span>おして きいて みよう</span></p>
+      <div class="cards">${cards}</div>`;
+  }
+
+  // カード1まい：大きな絵と英語。もういちど聞く・ゆっくり聞く
+  function viewCard(p) {
+    const id = esc(p.id);
+    const buttons = speech.available
+      ? `<div class="actions">
+          <button type="button" class="btn action" data-say="${id}">
+            ${emoji("🔊")}<span>もういちど</span>
+          </button>
+          <button type="button" class="btn action" data-say="${id}" data-slow="1">
+            ${emoji("🐌")}<span>ゆっくり</span>
+          </button>
+        </div>`
+      : `<p class="note">${emoji("🔇")}<span>この ブラウザでは、こえが でません。Chrome か Safari で ひらいて ください。</span></p>`;
+
+    // カードの中の文字には、上の大きな絵がそえてある
+    return `
+      <div class="card-face scene-${esc(p.scene)}">
+        ${plate(p.emoji)}
+        <h1 class="en" lang="en" tabindex="-1">${esc(p.en)}</h1>
+        <p class="kana">${esc(p.kana)}</p>
+        <p class="ja">${esc(p.ja)}</p>
+      </div>
+      ${buttons}`;
   }
 
   // まだ作っていない画面（このあとのステップで作る）
@@ -104,10 +154,15 @@
         return { view: () => viewScene(s), parent: "home", title: s.ja };
       }
       if (name === s.id + "-cards") {
-        return { view: () => viewSoon("🃏", "カード"), parent: s.id, title: s.ja + " カード" };
+        return { view: () => viewCards(s), parent: s.id, title: s.ja + "の カード" };
       }
       if (name === s.id + "-practice") {
         return { view: () => viewSoon("✏️", "れんしゅう"), parent: s.id, title: s.ja + " れんしゅう" };
+      }
+    }
+    for (const p of PHRASES) {
+      if (name === "card-" + p.id) {
+        return { view: () => viewCard(p), parent: p.scene + "-cards", title: p.ja };
       }
     }
     return null; // しらない名前
@@ -133,11 +188,13 @@
     }
   }
 
-  // ブラウザの履歴で移動したあと、ちゃんと着いたかを確かめる。着いていなければ、その画面を直接出す
+  // ブラウザの履歴で移動したあと、画面が動いたかを確かめる。動いていなければ、その画面を直接出す
   // （プレビュー用のページなど、ブラウザの履歴が使えない場所のための予備）
+  // 「着いたか」ではなく「動いたか」で見る。すぐに別の画面へ移ったときに、引きもどさないため
   function checkArrived(name) {
+    const before = location.hash;
     setTimeout(() => {
-      if (currentName() !== name) {
+      if (location.hash === before) {
         trail[trail.length - 1] = name;
         location.replace("#" + name);
       }
@@ -212,11 +269,25 @@
     render();
   });
 
-  // data-go="名前" のボタンをおしたら、その画面へ進む
+  // ボタンをおしたとき
+  //   data-go="名前"   … その画面へ進む
+  //   data-card="id"   … 英語を読んで、そのカードの画面へ進む（カード一覧）
+  //   data-say="id"    … 英語を読む。data-slow があれば、ゆっくり（カード1まい）
   document.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-go]");
+    const button = event.target.closest("[data-go], [data-card], [data-say]");
     if (!button || isLocked()) return;
-    go(button.dataset.go);
+    const data = button.dataset;
+    if (data.go) {
+      go(data.go);
+    } else if (data.card) {
+      const p = findPhrase(data.card);
+      if (!p) return;
+      speech.speak(p.en); // おした すぐあとに読む（スマホは、おしたときでないと声が出ないため）
+      go("card-" + p.id);
+    } else if (data.say) {
+      const p = findPhrase(data.say);
+      if (p) speech.speak(p.en, "slow" in data);
+    }
   });
   backBtn.addEventListener("click", () => {
     if (!isLocked()) goBack();
