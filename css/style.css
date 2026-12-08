@@ -347,6 +347,70 @@ h1 .plate .emoji { font-size: 1.05em; }
 }
 .action .emoji { font-size: 1.6em; }
 
+/* あいてに みせる：横いっぱいの ボタン（絵は 文字の よこ） */
+.action-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 0.4em;
+  min-height: 3.5rem;
+}
+.action-wide .emoji { font-size: 1.3em; }
+
+/* ---------- みせる ---------- */
+/* 下の すきまを へらして、画面の高さいっぱいに使う */
+.screen.screen-fill { padding-bottom: 16px; }
+.show {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* 高さは js/app.js（fitShow）が、画面の高さに合わせて決める */
+}
+.show-box {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 0 6px var(--surface),
+    inset 0 0 0 7px var(--gold-soft),
+    0 1px 2px rgba(35, 33, 30, 0.08),
+    0 12px 28px -16px rgba(35, 33, 30, 0.3);
+}
+/* たて方向の まん中に置く（はみ出すときは、下に はみ出すので、はかりやすい） */
+.show-inner {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+/* 絵の丸：画面が小さいときは、小さくする */
+.show-inner .plate { font-size: min(8vw, 5vh, 2.4rem); }
+.show-en {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-en);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  /* ことばの とちゅうでは 行をかえない（入りきらないときは、文字を小さくする） */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.show-say {
+  flex-direction: row;
+  gap: 0.4em;
+  min-height: 64px;
+}
+.show-say .emoji { font-size: 1.3em; }
+
 /* まだ作っていない画面と、おしらせ（声が出ない、など） */
 .soon,
 .note {
@@ -386,6 +450,16 @@ h1 .plate .emoji { font-size: 1.05em; }
 @media (max-width: 389px) {
   .topbar-inner { padding-inline: 10px; gap: 8px; }
   .nav-btn { gap: 0.25em; padding-inline: 0.5rem 0.65rem; }
+}
+
+/* スマホを横にしたとき（高さが少ない）：
+   みせる の「よみあげる」ボタンを 右に置いて、英語の わくを 高さいっぱいに使う */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar-inner { padding-block: 6px; }
+  .show { flex-direction: row; }
+  .show-say { flex: none; flex-direction: column; padding-inline: 0.8rem; }
+  .show-box { padding: 0.6rem; }
+  .show-inner { gap: 0.3rem; }
 }
 
 /* とても せまいスマホ（はば360px未満）：シーンの名前が、ボタンに おさまるようにする */

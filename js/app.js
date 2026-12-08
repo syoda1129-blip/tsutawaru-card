@@ -105,19 +105,22 @@
       <div class="cards">${cards}</div>`;
   }
 
-  // カード1まい：大きな絵と英語。もういちど聞く・ゆっくり聞く
+  // 声が出ないブラウザで出す おしらせ
+  function noVoiceNote() {
+    return `<p class="note">${emoji("🔇")}<span>この ブラウザでは、こえが でません。Chrome か Safari で ひらいて ください。</span></p>`;
+  }
+
+  // カード1まい：大きな絵と英語。もういちど聞く・ゆっくり聞く・あいてに みせる
   function viewCard(p) {
     const id = esc(p.id);
-    const buttons = speech.available
-      ? `<div class="actions">
-          <button type="button" class="btn action" data-say="${id}">
-            ${emoji("🔊")}<span>もういちど</span>
-          </button>
-          <button type="button" class="btn action" data-say="${id}" data-slow="1">
-            ${emoji("🐌")}<span>ゆっくり</span>
-          </button>
-        </div>`
-      : `<p class="note">${emoji("🔇")}<span>この ブラウザでは、こえが でません。Chrome か Safari で ひらいて ください。</span></p>`;
+    const sayButtons = speech.available
+      ? `<button type="button" class="btn action" data-say="${id}">
+          ${emoji("🔊")}<span>もういちど</span>
+        </button>
+        <button type="button" class="btn action" data-say="${id}" data-slow="1">
+          ${emoji("🐌")}<span>ゆっくり</span>
+        </button>`
+      : "";
 
     // カードの中の文字には、上の大きな絵がそえてある
     return `
@@ -127,7 +130,32 @@
         <p class="kana">${esc(p.kana)}</p>
         <p class="ja">${esc(p.ja)}</p>
       </div>
-      ${buttons}`;
+      <div class="actions">
+        ${sayButtons}
+        <button type="button" class="btn action action-wide" data-go="show-${id}">
+          ${emoji("👀")}<span>あいてに みせる</span>
+        </button>
+      </div>
+      ${speech.available ? "" : noVoiceNote()}`;
+  }
+
+  // みせる：あいての人に見せるため、英語を画面いっぱいに大きく出す（大きさは fitShow で決める）
+  function viewShow(p) {
+    const say = speech.available
+      ? `<button type="button" class="btn action show-say" data-say="${esc(p.id)}">
+          ${emoji("🔊")}<span>よみあげる</span>
+        </button>`
+      : "";
+    return `
+      <div class="show">
+        <div class="show-box scene-${esc(p.scene)}">
+          <div class="show-inner">
+            ${plate(p.emoji)}
+            <h1 class="show-en" lang="en" tabindex="-1">${esc(p.en)}</h1>
+          </div>
+        </div>
+        ${say}
+      </div>`;
   }
 
   // まだ作っていない画面（このあとのステップで作る）
@@ -142,6 +170,7 @@
   //   view   : 画面の中身を作る関数
   //   parent : 「もどる」で行く画面の名前
   //   title  : ブラウザのタブに出す名前
+  //   fill   : true なら、画面の高さいっぱいに広げる（みせる）
   function findRoute(name) {
     if (name === "home") {
       return { view: viewHome, parent: null, title: "" };
@@ -164,9 +193,53 @@
       if (name === "card-" + p.id) {
         return { view: () => viewCard(p), parent: p.scene + "-cards", title: p.ja };
       }
+      if (name === "show-" + p.id) {
+        // fill：画面の高さいっぱいに広げる
+        return { view: () => viewShow(p), parent: "card-" + p.id, title: "みせる " + p.ja, fill: true };
+      }
     }
     return null; // しらない名前
   }
+
+  // ---------- みせる：英語を、画面いっぱいの大きさにする ----------
+
+  // 「みせる」の高さを画面に合わせてから、英語の文字の大きさを決める。
+  // 大きさは、わくに おさまる いちばん大きいものを、半分ずつ しぼりこんで さがす
+  // （24px より小さくはしない。ことばの とちゅうでは 行をかえない）
+  function fitShow() {
+    const show = screenEl.querySelector(".show");
+    if (!show) return;
+    const rootStyle = getComputedStyle(document.documentElement);
+    const screenStyle = getComputedStyle(screenEl);
+    const used = (topbarEl.hidden ? 0 : topbarEl.offsetHeight)
+      + parseFloat(rootStyle.borderTopWidth)
+      + parseFloat(screenStyle.paddingTop) + parseFloat(screenStyle.paddingBottom);
+    show.style.height = Math.max(200, window.innerHeight - used) + "px";
+
+    const box = show.querySelector(".show-box");
+    const inner = show.querySelector(".show-inner");
+    const text = show.querySelector(".show-en");
+    const boxStyle = getComputedStyle(box);
+    const room = box.clientHeight - parseFloat(boxStyle.paddingTop) - parseFloat(boxStyle.paddingBottom);
+    const fits = () => inner.offsetHeight <= room && text.scrollWidth <= text.clientWidth;
+
+    let lo = 24, hi = 320;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      text.style.fontSize = mid + "px";
+      if (fits()) lo = mid; else hi = mid;
+    }
+    text.style.fontSize = lo + "px";
+  }
+
+  // スマホを横にしたときなど、画面の大きさが変わったら、大きさを決めなおす
+  let fitTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitShow, 150);
+  });
+  // 文字の形（フォント）が あとから読みこまれたときも、決めなおす
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitShow);
 
   // ---------- 画面の移動 ----------
 
@@ -251,7 +324,9 @@
       return;
     }
     topbarEl.hidden = name === "home";
+    screenEl.classList.toggle("screen-fill", !!route.fill);
     screenEl.innerHTML = route.view();
+    if (route.fill) fitShow();
     document.title = route.title ? `${route.title}｜つたわるカード` : "つたわるカード";
     window.scrollTo(0, 0);
     const heading = screenEl.querySelector("h1");
