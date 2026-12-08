@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  青海波（せいがいは）：日本の伝統的な波の模様。円を重ねて作った図形です（自作なので、ライセンスの心配はありません）。
+  背景にくり返し並べて使います（css/style.css の body）。
+  色を変えるときは、下の fill（台の色）と stroke（線の色）を直します。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="28" viewBox="0 0 56 28">
+  <defs>
+    <!-- 波1つぶん：台の色でぬった円の上に、線の円を4つ重ねる -->
+    <g id="wave">
+      <circle r="28" fill="#F3EFE6"/>
+      <g fill="none" stroke="#D9CAAE" stroke-width="1.2">
+        <circle r="27.2"/>
+        <circle r="20.8"/>
+        <circle r="14.4"/>
+        <circle r="8"/>
+      </g>
+    </g>
+  </defs>
+  <!-- 上の列から順に重ねる（下の列が手前にくる） -->
+  <use href="#wave" x="28" y="-28"/>
+  <use href="#wave" x="0" y="-14"/>
+  <use href="#wave" x="56" y="-14"/>
+  <use href="#wave" x="28" y="0"/>
+  <use href="#wave" x="0" y="14"/>
+  <use href="#wave" x="56" y="14"/>
+  <use href="#wave" x="28" y="28"/>
+  <use href="#wave" x="0" y="42"/>
+  <use href="#wave" x="56" y="42"/>
+  <use href="#wave" x="28" y="56"/>
+</svg>
