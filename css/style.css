@@ -136,6 +136,9 @@ h1:focus { outline: none; }
 h1 .plate { width: 1.75em; height: 1.75em; }
 h1 .plate .emoji { font-size: 1.05em; }
 
+/* ホームの アプリの名前：iPhone の文字でも 1行に おさまるように、せまい画面では 少し小さくする */
+.home-title { font-size: min(1.5rem, calc((100vw - 32px) / 10.2)); }
+
 /* ホームのロゴ：藍色の四角に、ふきだし */
 .logo {
   flex: none;
@@ -411,6 +414,139 @@ h1 .plate .emoji { font-size: 1.05em; }
 }
 .show-say .emoji { font-size: 1.3em; }
 
+/* ---------- れんしゅう ---------- */
+/* iPhone SE（見える高さ 約550px）でも、2つの えらぶ ボタンが スクロールなしで 見えるように、
+   見出しなどを 少し小さめにする */
+.practice h1 { margin: 0 0 8px; }
+.practice h1 .plate { width: 1.4em; height: 1.4em; }
+.practice h1 .plate .emoji { font-size: 0.85em; }
+
+/* やりかた：おせない札なので、カード1まいと おなじ 金の細い線 */
+.howto {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.4rem 0 0;
+  padding: 1.3rem 1.4rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 0 6px var(--surface),
+    inset 0 0 0 7px var(--gold-soft),
+    0 1px 2px rgba(35, 33, 30, 0.08),
+    0 12px 28px -16px rgba(35, 33, 30, 0.3);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.howto li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.howto .emoji { font-size: 1.5em; }
+
+/* すすみぐあい：おわった問題は ぬりつぶした丸、いまの問題は 大きな わくの丸（色だけで わけない） */
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin: 0 0 12px;
+}
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+}
+.dot.done { background: var(--ink-soft); }
+.dot.now {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ink);
+}
+
+/* きく・ゆっくり：いつも 2つ ならべる */
+.listen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.listen .btn {
+  gap: 0.3em;
+  padding-inline: 0.3rem;
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+}
+.listen .emoji { font-size: 1.3em; }
+
+/* 「あう えを えらぼう」と「もういちど きいてみよう」：おなじ場所に かさねて、見えるほうを入れかえる */
+.ask-box {
+  display: grid;
+  margin: 12px 0;
+}
+.ask {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin: 0;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+.ask.is-off { visibility: hidden; }
+.ask:focus { outline: none; }
+.ask-again {
+  color: var(--ink);
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+}
+.ask .emoji { font-size: 1.2em; }
+
+/* えらぶ ボタン：絵と にほんご */
+.choices {
+  display: grid;
+  gap: 12px;
+}
+.choice {
+  min-height: 4rem;
+  padding: 0.55rem 0.75rem;
+  gap: 0.6em;
+}
+.choice .ja {
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+/* できた！ */
+.stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  margin: 0 0 8px;
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+}
+.stamp:focus { outline: none; }
+/* できた！の 正解カードと つぎへ：英語も にほんごも2行でも、iPhone SE で つぎへ が見えるように、
+   絵の丸を少し小さくして、文字の はばを ひろげる */
+.practice-bottom > .phrase { width: 100%; padding: 0.6rem 0.75rem; }
+.practice-bottom > .phrase .plate { width: 2em; height: 2em; }
+.practice-bottom > .phrase .plate .emoji { font-size: 1.2em; }
+.practice-bottom > .phrase + .actions { margin-top: 12px; }
+.stamp .emoji { font-size: 1.6em; }
+.stamp-big {
+  flex-direction: column;
+  margin: 20px 0 8px;
+}
+.stamp-big .emoji { font-size: 2.2em; }
+
 /* まだ作っていない画面と、おしらせ（声が出ない、など） */
 .soon,
 .note {
@@ -460,10 +596,33 @@ h1 .plate .emoji { font-size: 1.05em; }
   .show-say { flex: none; flex-direction: column; padding-inline: 0.8rem; }
   .show-box { padding: 0.6rem; }
   .show-inner { gap: 0.3rem; }
+  .screen { padding-top: 12px; }
+  /* れんしゅう：上の部分を 左、下の部分（おす ボタン）を 右に ならべる */
+  .practice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .practice-top { grid-column: 1; grid-row: 1 / span 2; }
+  .practice-bottom { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .practice .actions:first-child { margin-top: 0; }
+  /* できた！：つぎへ は 左（できた！の下）、正解の カードは 右 */
+  .practice-right .practice-top { grid-row: 1; }
+  .practice-right .practice-bottom { display: contents; }
+  .practice-right .practice-bottom > .phrase { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .practice-right .practice-bottom > .actions { grid-column: 1; grid-row: 2; margin-top: 4px; }
+  .stamp { font-size: 1.4rem; }
+  .stamp .emoji { font-size: 1.4em; }
+  .stamp-big { margin: 4px 0 0; }
+  .stamp-big .emoji { font-size: 1.8em; }
 }
 
 /* とても せまいスマホ（はば360px未満）：シーンの名前が、ボタンに おさまるようにする */
 @media (max-width: 359px) {
   .tiles-scenes { gap: 10px; }
   .tiles-scenes .tile { font-size: 1.05rem; letter-spacing: 0; }
+  .listen .btn { flex-direction: column; gap: 0.1em; padding-block: 0.3rem; }
+  .listen .emoji { font-size: 1.1em; }
+  .ask { letter-spacing: 0; }
 }

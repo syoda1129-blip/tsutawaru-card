@@ -61,7 +61,7 @@
       </button>`).join("");
 
     return `
-      <h1 tabindex="-1"><span class="logo">${emoji("💬")}</span><span>つたわる カード</span></h1>
+      <h1 class="home-title" tabindex="-1"><span class="logo">${emoji("💬")}</span><span>つたわる カード</span></h1>
       <p class="lead">${emoji("👇")}<span>どこで つかう？</span></p>
       <div class="tiles tiles-scenes">${tiles}</div>
       <div class="sub-actions">
@@ -158,6 +158,125 @@
       </div>`;
   }
 
+  // ---------- れんしゅう ----------
+  // 1回6問。英語を聞いて、合う絵を2つから選ぶ。
+  // まちがえても、バツ印・ブザー・点数・時間制限は出さない。何回でも選びなおせる。できたら、ほめる
+  //   state … "intro"（やりかた） / "ask"（えらぶ） / "wrong"（まちがえた）
+  //           / "right"（できた） / "end"（ぜんぶ できた）
+  // 英語は、ボタンを おした すぐあとに読む（スマホは、おしたときでないと声が出ないため）。
+  // そのため、さいしょに「はじめる」ボタンを おいて、おしたら 1もんめを 読む
+  let practice = null;
+
+  // ならびを ばらばらにする（フィッシャー・イェーツの方法）
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startPractice(scene) {
+    practice = { scene, list: shuffle(PHRASES.filter((p) => p.scene === scene.id)), index: -1, state: "intro" };
+  }
+
+  // つぎの問題：正解と、ほかの1まいを えらんで、上下の ならびも ばらばらにする
+  function nextQuestion() {
+    practice.index += 1;
+    if (practice.index >= practice.list.length) {
+      practice.state = "end";
+      return;
+    }
+    const answer = practice.list[practice.index];
+    const others = practice.list.filter((p) => p !== answer);
+    practice.choices = shuffle([answer, others[Math.floor(Math.random() * others.length)]]);
+    practice.state = "ask";
+  }
+
+  function currentAnswer() {
+    return practice && practice.list[practice.index];
+  }
+
+  // すすみぐあい：おわった問題は ぬりつぶした丸、いまの問題は 大きな わくの丸
+  function progressDots() {
+    const total = practice.list.length;
+    const done = practice.state === "right" || practice.state === "end" ? practice.index + 1 : practice.index;
+    const now = Math.min(practice.index + 1, total);
+    const dots = practice.list.map((_, i) =>
+      `<span class="dot${i < done ? " done" : ""}${i === practice.index && practice.state !== "end" ? " now" : ""}"></span>`).join("");
+    return `<div class="dots" role="img" aria-label="${total}もん の うち ${now}もんめ">${dots}</div>`;
+  }
+
+  // れんしゅうの画面は、上（見出し・すすみぐあい・ことば）と、下（おす ボタン）に分ける。
+  // スマホを横にしたときは、上と下を 左右に ならべる（スクロールしなくても ボタンが見えるように）
+  function viewPractice(scene) {
+    const id = esc(scene.id);
+    // 見出しは みじかく「れんしゅう」（シーンの メニューで おした ボタンと おなじ 絵と ことば）
+    const head = `<h1 class="scene-${id}" tabindex="-1">${plate("✏️")}<span>れんしゅう</span></h1>`;
+    if (!speech.available) return head + noVoiceNote();
+    const layout = (top, bottom) => `
+      <div class="practice practice-${practice.state}">
+        <div class="practice-top">${head}${top}</div>
+        <div class="practice-bottom">${bottom}</div>
+      </div>`;
+    const wide = (action, icon, label) => `
+      <div class="actions">
+        <button type="button" class="btn action action-wide" data-practice="${action}">
+          ${emoji(icon)}<span>${label}</span>
+        </button>
+      </div>`;
+
+    if (practice.state === "intro") {
+      return layout(`
+        <ol class="howto">
+          <li>${emoji("🔊")}<span>えいごを きく</span></li>
+          <li>${emoji("👆")}<span>あう えを えらぶ</span></li>
+        </ol>`, wide("start", "▶️", "はじめる"));
+    }
+
+    if (practice.state === "end") {
+      return layout(`${progressDots()}
+        <p class="stamp stamp-big" tabindex="-1" data-focus>${emoji("💮")}<span>ぜんぶ できた！</span></p>`,
+        wide("again", "🔁", "もういちど する"));
+    }
+
+    const answer = currentAnswer();
+    if (practice.state === "right") {
+      // できた！：正解のカードを見せる（おすと、もういちど英語が流れる）
+      return layout(`${progressDots()}
+        <p class="stamp" tabindex="-1" data-focus>${emoji("💮")}<span>できた！</span></p>`, `
+        <button type="button" class="btn phrase scene-${id}" data-practice="say">
+          ${plate(answer.emoji)}
+          <span class="phrase-text">
+            <span class="en" lang="en">${esc(answer.en)}</span>
+            <span class="ja">${esc(answer.ja)}</span>
+          </span>
+        </button>
+        ${wide("next", "➡️", "つぎへ")}`);
+    }
+
+    // えらぶ。まちがえたときは、ことばだけ かえて、英語を もういちど流す（バツ印は出さない）。
+    // 2つの ことばは おなじ場所に かさねておき、見えるほうを入れかえる。
+    // こうすると、ことばが かわっても、下の ボタンの位置が ずれない
+    const wrong = practice.state === "wrong";
+    const askBox = `
+      <div class="ask-box">
+        <p class="ask${wrong ? " is-off" : ""}"${wrong ? ' aria-hidden="true"' : ""}>${emoji("👇")}<span>あう えを えらぼう</span></p>
+        <p class="ask ask-again${wrong ? "" : " is-off"}"${wrong ? ' tabindex="-1" data-focus' : ' aria-hidden="true"'}>${emoji("👂")}<span>もういちど きいてみよう</span></p>
+      </div>`;
+    const choices = practice.choices.map((p) => `
+      <button type="button" class="btn phrase choice scene-${id}" data-choice="${esc(p.id)}">
+        ${plate(p.emoji)}<span class="ja">${esc(p.ja)}</span>
+      </button>`).join("");
+    return layout(`${progressDots()}
+      <div class="listen">
+        <button type="button" class="btn" data-practice="say">${emoji("🔊")}<span>きく</span></button>
+        <button type="button" class="btn" data-practice="say" data-slow="1">${emoji("🐌")}<span>ゆっくり</span></button>
+      </div>
+      ${askBox}`, `<div class="choices">${choices}</div>`);
+  }
+
   // まだ作っていない画面（このあとのステップで作る）
   function viewSoon(icon, title) {
     return `
@@ -171,6 +290,7 @@
   //   parent : 「もどる」で行く画面の名前
   //   title  : ブラウザのタブに出す名前
   //   fill   : true なら、画面の高さいっぱいに広げる（みせる）
+  //   onEnter: この画面に はいったときに、1回だけ する こと（れんしゅう）
   function findRoute(name) {
     if (name === "home") {
       return { view: viewHome, parent: null, title: "" };
@@ -186,7 +306,8 @@
         return { view: () => viewCards(s), parent: s.id, title: s.ja + "の カード" };
       }
       if (name === s.id + "-practice") {
-        return { view: () => viewSoon("✏️", "れんしゅう"), parent: s.id, title: s.ja + " れんしゅう" };
+        // onEnter：この画面に はいったときに、1回だけ する こと（れんしゅうを はじめから）
+        return { view: () => viewPractice(s), parent: s.id, title: s.ja + "の れんしゅう", onEnter: () => startPractice(s) };
       }
     }
     for (const p of PHRASES) {
@@ -325,12 +446,24 @@
     }
     topbarEl.hidden = name === "home";
     screenEl.classList.toggle("screen-fill", !!route.fill);
+    if (route.onEnter) route.onEnter();
     screenEl.innerHTML = route.view();
     if (route.fill) fitShow();
     document.title = route.title ? `${route.title}｜つたわるカード` : "つたわるカード";
     window.scrollTo(0, 0);
     const heading = screenEl.querySelector("h1");
     if (heading) heading.focus({ preventScroll: true });
+    lockUntil = Date.now() + LOCK_MS;
+  }
+
+  // おなじ画面のまま、中身だけ かえる（れんしゅうで、答えを えらんだとき など）
+  function update() {
+    const route = findRoute(currentName());
+    if (!route) return;
+    screenEl.innerHTML = route.view();
+    window.scrollTo(0, 0);
+    const target = screenEl.querySelector("[data-focus]") || screenEl.querySelector("h1");
+    if (target) target.focus({ preventScroll: true });
     lockUntil = Date.now() + LOCK_MS;
   }
 
@@ -348,11 +481,15 @@
   //   data-go="名前"   … その画面へ進む
   //   data-card="id"   … 英語を読んで、そのカードの画面へ進む（カード一覧）
   //   data-say="id"    … 英語を読む。data-slow があれば、ゆっくり（カード1まい）
+  //   data-practice    … れんしゅう：start（はじめる）・say（読む）・next（つぎへ）・again（もういちど）
+  //   data-choice="id" … れんしゅう：答えを えらぶ
   document.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-go], [data-card], [data-say]");
+    const button = event.target.closest("[data-go], [data-card], [data-say], [data-practice], [data-choice]");
     if (!button || isLocked()) return;
     const data = button.dataset;
-    if (data.go) {
+    if (data.practice || data.choice) {
+      onPractice(data);
+    } else if (data.go) {
       go(data.go);
     } else if (data.card) {
       const p = findPhrase(data.card);
@@ -364,6 +501,36 @@
       if (p) speech.speak(p.en, "slow" in data);
     }
   });
+
+  // れんしゅうの ボタン
+  function onPractice(data) {
+    if (!practice) return;
+    const state = practice.state;
+    const action = data.practice;
+
+    // つぎの問題へ（はじめる・つぎへ・もういちど する）。問題が出たら、すぐに英語を読む
+    if ((action === "start" && state === "intro") || (action === "next" && state === "right")
+        || (action === "again" && state === "end")) {
+      if (action === "again") startPractice(practice.scene);
+      nextQuestion();
+      update();
+      if (practice.state === "ask") speech.speak(currentAnswer().en);
+      return;
+    }
+
+    const answer = currentAnswer();
+    if (!answer) return;
+    if (action === "say") {
+      speech.speak(answer.en, "slow" in data);
+    } else if (data.choice && (state === "ask" || state === "wrong")) {
+      // できた！ → ほめて、正解の英語を もういちど聞かせる
+      // ちがう   → 「もういちど きいてみよう」と出して、英語を もういちど流す（ブザーは ならさない）
+      practice.state = data.choice === answer.id ? "right" : "wrong";
+      update();
+      speech.speak(answer.en);
+    }
+  }
+
   backBtn.addEventListener("click", () => {
     if (!isLocked()) goBack();
   });
