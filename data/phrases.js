@@ -46,7 +46,7 @@ const PHRASES = [
 
   // こまった とき
   { id: "dont-understand", scene: "trouble", emoji: "❓", en: "I don't understand.",     ja: "わかりません",                       kana: "アイ ドント アンダースタンド" },
-  { id: "one-more-time",   scene: "trouble", emoji: "🔁", en: "One more time, please.",  ja: "もう いちど おねがいします",         kana: "ワン モア タイム プリーズ" },
+  { id: "one-more-time",   scene: "trouble", emoji: "🔁", en: "One more time, please.",  ja: "もういちど おねがいします",          kana: "ワン モア タイム プリーズ" },
   { id: "write-down",      scene: "trouble", emoji: "✍️", en: "Please write it down.",   ja: "かいて ください",                    kana: "プリーズ ライト イット ダウン" },
   { id: "lost",            scene: "trouble", emoji: "🗺️", en: "I'm lost.",               ja: "みちに まよいました",                kana: "アイム ロスト" },
   { id: "sick",            scene: "trouble", emoji: "🤒", en: "I feel sick.",            ja: "きぶんが わるいです",                kana: "アイ フィール シック" },

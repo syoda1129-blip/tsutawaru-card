@@ -420,6 +420,18 @@ h1 .plate .emoji { font-size: 1.05em; }
   min-height: 64px;
 }
 .show-say .emoji { font-size: 1.3em; }
+/* よみあげる・ゆっくり：2つを よこに ならべる */
+.show-listen {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+/* スマホ（たて）：はばが せまいので、絵を 文字の 上に */
+@media (max-width: 699px) {
+  .show-say { flex-direction: column; gap: 0.1em; padding: 0.3rem 0.4rem; }
+  .show-say .emoji { font-size: 1.1em; }
+}
 
 /* ---------- れんしゅう ---------- */
 /* iPhone SE（見える高さ 約550px）でも、2つの えらぶ ボタンが スクロールなしで 見えるように、
@@ -489,7 +501,7 @@ h1 .plate .emoji { font-size: 1.05em; }
 }
 .listen .emoji { font-size: 1.3em; }
 
-/* 「あう えを えらぼう」と「もういちど きいてみよう」：おなじ場所に かさねて、見えるほうを入れかえる */
+/* 「あう えを えらぼう」と「もういちど きいて みよう」：おなじ場所に かさねて、見えるほうを入れかえる */
 .ask-box {
   display: grid;
   margin: 12px 0;
@@ -653,27 +665,31 @@ noscript .notice { margin-inline: max(16px, calc(50% - 380px)); }
   .tiles-scenes .plate .emoji { font-size: 1.7em; }
 }
 
-/* はばが せまいスマホ（iPhone SE など）：もどる・ホームの中の すきまを へらして、画面に おさめる */
+/* はばが せまいスマホ（iPhone SE など）：もどる・ホームの中の すきまを へらして、画面に おさめる。
+   れんしゅうの「もういちど きいて みよう」も、字の あいだと 絵を 少し つめて 1行に おさめる */
 @media (max-width: 389px) {
   .topbar-inner { padding-inline: 10px; gap: 8px; }
   .nav-btn { gap: 0.25em; padding-inline: 0.5rem 0.65rem; }
+  .ask { letter-spacing: 0; gap: 0.25em; }
+  .ask .emoji { font-size: 1em; }
 }
 
 /* スマホを横にしたとき（高さが少ない）：
-   みせる の「よみあげる」ボタンを 右に置いて、英語の わくを 高さいっぱいに使う */
+   みせる の「よみあげる」「ゆっくり」を 右に たてに ならべて、英語の わくを 高さいっぱいに使う */
 @media (orientation: landscape) and (max-height: 500px) {
   .topbar-inner { padding-block: 4px; }
   .show { flex-direction: row; }
-  .show-say { flex: none; flex-direction: column; padding-inline: 0.8rem; }
+  .show-listen { grid-template-columns: auto; grid-auto-rows: 1fr; }
+  .show-say { flex-direction: column; padding-inline: 0.8rem; }
   .show-box { padding: 0.6rem; }
   .show-inner { gap: 0.3rem; }
   .screen { padding-top: 8px; }
   /* れんしゅう：上の部分を 左、下の部分（おす ボタン）を 右に ならべる */
   .practice {
     display: grid;
-    /* 左を 少し ひろく：「もういちど きいてみよう」が 1行に おさまるように */
+    /* 左を 少し ひろく、左右の あいだを せまく：「もういちど きいて みよう」が 1行に おさまるように */
     grid-template-columns: 1.1fr 1fr;
-    column-gap: 20px;
+    column-gap: 12px;
     align-items: start;
   }
   .practice-top { grid-column: 1; grid-row: 1 / span 2; }
@@ -682,7 +698,8 @@ noscript .notice { margin-inline: max(16px, calc(50% - 380px)); }
   /* iPhone SE を 横にしたとき（見える高さ 約320px）にも おさまるように、すきまを 少し へらす */
   .practice h1 { margin-bottom: 4px; }
   .practice .dots { margin-bottom: 8px; }
-  .ask { letter-spacing: 0; }
+  .ask { letter-spacing: 0; gap: 0.25em; }
+  .ask .emoji { font-size: 1em; }
   .choices { gap: 8px; }
   /* できた！：つぎへ は 左（できた！の下）、正解の カードは 右 */
   .practice-right .practice-top { grid-row: 1; }
@@ -704,7 +721,6 @@ noscript .notice { margin-inline: max(16px, calc(50% - 380px)); }
   .tiles-scenes .tile { font-size: 1.05rem; letter-spacing: 0; }
   .listen .btn { flex-direction: column; gap: 0.1em; padding-block: 0.3rem; }
   .listen .emoji { font-size: 1.1em; }
-  .ask { letter-spacing: 0; }
 }
 
 /* ---------- 文字を 大きく したとき（おおきい・とても おおきい）の スマホ ----------
@@ -758,6 +774,13 @@ noscript .notice { margin-inline: max(16px, calc(50% - 380px)); }
   /* きく・ゆっくり：絵を 文字の 上に */
   .big .listen .btn { flex-direction: column; gap: 0.1em; padding-block: 0.3rem; }
   .big .listen .emoji { font-size: 1.1em; }
+  /* みせる の よみあげる・ゆっくり：いちばん 長い「よみあげる」（5文字）が、
+     2つ ならべても おさまる 大きさまで（24px より 小さくは ならない） */
+  .big .show-say {
+    padding-inline: 6px;
+    letter-spacing: 0;
+    font-size: min(1rem, calc((100vw - 76px) / 10));
+  }
   /* カード1まい・みほん：わくの 中の すきまを へらして、英語が ことばの とちゅうで 切れないように */
   .big .card-face { padding-inline: 0.6rem; }
   .big .card-face h1,

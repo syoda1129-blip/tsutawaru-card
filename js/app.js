@@ -217,11 +217,18 @@
   }
 
   // みせる：あいての人に見せるため、英語を画面いっぱいに大きく出す（大きさは fitShow で決める）
+  // 下に「よみあげる」と「ゆっくり」を ならべる
   function viewShow(p) {
+    const id = esc(p.id);
     const say = speech.available
-      ? `<button type="button" class="btn action show-say" data-say="${esc(p.id)}">
-          ${emoji("🔊")}<span>よみあげる</span>
-        </button>`
+      ? `<div class="show-listen">
+          <button type="button" class="btn action show-say" data-say="${id}">
+            ${emoji("🔊")}<span>よみあげる</span>
+          </button>
+          <button type="button" class="btn action show-say" data-say="${id}" data-slow="1">
+            ${emoji("🐌")}<span>ゆっくり</span>
+          </button>
+        </div>`
       : "";
     return `
       <div class="show">
@@ -340,7 +347,7 @@
     const askBox = `
       <div class="ask-box">
         <p class="ask${wrong ? " is-off" : ""}"${wrong ? ' aria-hidden="true"' : ""}>${emoji("👇")}<span>あう えを えらぼう</span></p>
-        <p class="ask ask-again${wrong ? "" : " is-off"}"${wrong ? ' tabindex="-1" data-focus' : ' aria-hidden="true"'}>${emoji("👂")}<span>もういちど きいてみよう</span></p>
+        <p class="ask ask-again${wrong ? "" : " is-off"}"${wrong ? ' tabindex="-1" data-focus' : ' aria-hidden="true"'}>${emoji("👂")}<span>もういちど きいて みよう</span></p>
       </div>`;
     const choices = practice.choices.map((p) => `
       <button type="button" class="btn phrase choice scene-${id}" data-choice="${esc(p.id)}">
@@ -616,7 +623,7 @@
   // ボタンをおしたとき
   //   data-go="名前"   … その画面へ進む
   //   data-card="id"   … 英語を読んで、そのカードの画面へ進む（カード一覧）
-  //   data-say="id"    … 英語を読む。data-slow があれば、ゆっくり（カード1まい）
+  //   data-say="id"    … 英語を読む。data-slow があれば、ゆっくり（カード1まい・みせる）
   //   data-practice    … れんしゅう：start（はじめる）・say（読む）・next（つぎへ）・again（もういちど）
   //   data-choice="id" … れんしゅう：答えを えらぶ
   //   data-pref="key"  … せってい：data-value に かえる
@@ -663,7 +670,7 @@
       speech.speak(answer.en, "slow" in data);
     } else if (data.choice && (state === "ask" || state === "wrong")) {
       // できた！ → ほめて、正解の英語を もういちど聞かせる
-      // ちがう   → 「もういちど きいてみよう」と出して、英語を もういちど流す（ブザーは ならさない）
+      // ちがう   → 「もういちど きいて みよう」と出して、英語を もういちど流す（ブザーは ならさない）
       practice.state = data.choice === answer.id ? "right" : "wrong";
       update();
       speech.speak(answer.en);
