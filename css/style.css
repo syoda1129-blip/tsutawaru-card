@@ -628,8 +628,11 @@ h1 .plate .emoji { font-size: 1.05em; }
 .note .emoji { font-size: 1.5em; }
 .note { margin-top: 18px; }
 
-/* おしらせ（データが読みこめない、など） */
+/* おしらせ（データが読みこめない、など）。ほかの文字と同じく、絵文字をそえる */
 .notice {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
   max-width: 760px;
   margin: 16px auto;
   padding: 1rem;
@@ -637,6 +640,9 @@ h1 .plate .emoji { font-size: 1.05em; }
   border: 2px solid var(--ink);
   border-radius: var(--radius);
 }
+.notice .emoji { font-size: 1.5em; }
+/* JavaScript が オフのとき：画面の はしに くっつかないように */
+noscript .notice { margin-inline: max(16px, calc(50% - 380px)); }
 
 /* 広い画面では、まわりを少しあける */
 @media (min-width: 700px) {

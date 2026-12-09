@@ -18,7 +18,8 @@
   // データ（data/phrases.js）が読みこめていないときは、知らせて止める
   if (typeof SCENES === "undefined" || typeof PHRASES === "undefined") {
     screenEl.innerHTML =
-      '<p class="notice">データが よみこめません。data/phrases.js を たしかめて ください。</p>';
+      '<p class="notice"><span class="emoji" aria-hidden="true">⚠️</span>'
+      + '<span>データが よみこめません。data/phrases.js を たしかめて ください。</span></p>';
     return;
   }
 
