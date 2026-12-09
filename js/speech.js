@@ -5,12 +5,13 @@
 // ・英語の声は、パソコンやスマホの「中にある声」を先にえらびます。
 //   ネット経由の声（Chrome の「Google US English」など）は、読む文が外のサーバーに送られます。
 //   そのため、中に英語の声がないときだけ使います。
-// ・速さは、ふつうが 1.0、「ゆっくり」が 0.6 です。
+// ・速さは、ふつうが 1.0（「せってい」で 0.85・0.7 にも できる）、「ゆっくり」が 0.6 です。
 //
 // ほかのファイルからの使い方
 //   Speech.available            … 読み上げが使えるとき true
 //   Speech.speak("Hello!")      … ふつうの速さで読む
 //   Speech.speak("Hello!", true) … ゆっくり読む
+//   Speech.setRate(0.85)        … ふつうの速さを かえる（せってい）
 
 const Speech = (function () {
   "use strict";
@@ -18,8 +19,8 @@ const Speech = (function () {
   const synth = window.speechSynthesis;
   const available = !!synth && typeof window.SpeechSynthesisUtterance === "function";
 
-  const RATE_NORMAL = 1.0; // ステップ6で、「せってい」から変えられるようにする
-  const RATE_SLOW = 0.6;
+  let rateNormal = 1.0; // 「せってい」の「こえの はやさ」で かわる
+  const RATE_SLOW = 0.6; // 「🐌 ゆっくり」は、いつも この速さ（いちばん ゆっくり）
 
   // 聞きとりやすい声。あれば、こちらを先にえらぶ（Mac・iPhone・Windows の声の名前）
   const GOOD_VOICES = /^(Samantha|Ava|Allison|Susan|Zoe|Nicky|Joelle|Evan|Nathan|Tom|Alex|Microsoft (Aria|Jenny|Zira|David|Mark|Guy))\b/i;
@@ -67,7 +68,7 @@ const Speech = (function () {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voice ? langOf(voice) : "en-US";
     if (voice) utterance.voice = voice;
-    utterance.rate = slow ? RATE_SLOW : RATE_NORMAL;
+    utterance.rate = slow ? RATE_SLOW : rateNormal;
 
     if (synth.paused) synth.resume(); // Chrome で、止まったままになることがあるため
     if (synth.speaking || synth.pending) {
@@ -81,5 +82,10 @@ const Speech = (function () {
     return true;
   }
 
-  return { available, speak };
+  // ふつうの速さを かえる（せってい）
+  function setRate(rate) {
+    rateNormal = rate;
+  }
+
+  return { available, speak, setRate };
 })();

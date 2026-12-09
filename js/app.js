@@ -3,7 +3,8 @@
 // しくみ（かんたんな説明）
 // ・このアプリは、1つのページの中で画面を入れかえます。
 // ・いまの画面は、アドレスの「#」のあとの名前で決まります。
-//     例：#home（ホーム）、#work（しごと）、#work-cards（しごとのカード）、#card-hello（カード1まい）
+//     例：#home（ホーム）、#work（しごと）、#work-cards（しごとのカード）、#card-hello（カード1まい）、
+//         #prefs（せってい）、#prefs-size（もじの おおきさ）
 // ・「もどる」は、いつも1つ上の画面へ。「ホーム」は、ホーム画面へ行きます。
 
 (function () {
@@ -22,7 +23,7 @@
   }
 
   // 読み上げ（js/speech.js）。読みこめていないときは「声が出ない」としてあつかう
-  const speech = typeof Speech !== "undefined" ? Speech : { available: false, speak: () => false };
+  const speech = typeof Speech !== "undefined" ? Speech : { available: false, speak: () => false, setRate: () => {} };
 
   // ---------- 小さな道具 ----------
 
@@ -50,6 +51,76 @@
   function findPhrase(id) {
     return PHRASES.find((p) => p.id === id);
   }
+
+  // ---------- せってい ----------
+  // せっていは、このブラウザの中（localStorage）だけに 保存する。インターネットには 送らない。
+  // 保存できない ブラウザ（プライベートモードなど）でも、ページを とじるまでは つかえる
+  const PREFS_KEY = "tsutawaru-card:prefs";
+  // せっていの 画面（せっていの メニューに ならぶ 順番）
+  const PREF_SCREENS = [
+    { key: "size", emoji: "🔍", ja: "もじの おおきさ" },
+    { key: "kana", emoji: "🔤", ja: "カタカナ よみ" },
+    { key: "speed", emoji: "🗣️", ja: "こえの はやさ" },
+  ];
+  // えらべるもの。value は 保存する あたい。さいしょの ものが、はじめの せってい
+  //   もじの おおきさ：ふつう 24px・おおきい 28px・とても おおきい 32px（css/style.css）
+  //   こえの はやさ　：ふつうの 速さ。「🐌 ゆっくり」ボタンは、いつも 0.6（js/speech.js）
+  const PREF_OPTIONS = {
+    size: [
+      { value: "m", ja: "ふつう" },
+      { value: "l", ja: "おおきい" },
+      { value: "xl", ja: "とても おおきい" },
+    ],
+    kana: [
+      { value: "on", ja: "だす", pic: "👀" },
+      { value: "off", ja: "ださない", pic: "🙈" },
+    ],
+    speed: [
+      { value: "1", ja: "ふつう", pic: "🚶" },
+      { value: "0.85", ja: "すこし ゆっくり", pic: "🐢" },
+      { value: "0.7", ja: "ゆっくり", pic: "🐌" },
+    ],
+  };
+
+  function findOption(key, value) {
+    return PREF_OPTIONS[key] && PREF_OPTIONS[key].find((o) => o.value === value);
+  }
+
+  // 保存してある せっていを 読む。ないとき・こわれているときは、はじめの せってい
+  function loadPrefs() {
+    const prefs = {};
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(PREFS_KEY));
+    } catch (e) {
+      // 保存を つかえない ブラウザ や、こわれた データ
+    }
+    for (const key of Object.keys(PREF_OPTIONS)) {
+      const value = saved && typeof saved === "object" ? saved[key] : undefined;
+      prefs[key] = findOption(key, value) ? value : PREF_OPTIONS[key][0].value;
+    }
+    return prefs;
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (e) {
+      // 保存できなくても、いま ひらいている あいだは つかえる
+    }
+  }
+
+  // せっていを、画面と声に あてはめる
+  //   data-size … 文字の大きさ（css/style.css）。big … おおきい・とても おおきい のとき（スマホでの ならべ方を かえる）
+  function applyPrefs() {
+    const root = document.documentElement;
+    root.dataset.size = prefs.size;
+    root.classList.toggle("big", prefs.size !== "m");
+    speech.setRate(Number(prefs.speed));
+  }
+
+  const prefs = loadPrefs();
+  applyPrefs();
 
   // ---------- 画面の中身 ----------
 
@@ -110,6 +181,11 @@
     return `<p class="note">${emoji("🔇")}<span>この ブラウザでは、こえが でません。Chrome か Safari で ひらいて ください。</span></p>`;
   }
 
+  // カタカナ読み：せっていで「だす」のときだけ
+  function kanaLine(p) {
+    return prefs.kana === "on" ? `<p class="kana">${esc(p.kana)}</p>` : "";
+  }
+
   // カード1まい：大きな絵と英語。もういちど聞く・ゆっくり聞く・あいてに みせる
   function viewCard(p) {
     const id = esc(p.id);
@@ -127,7 +203,7 @@
       <div class="card-face scene-${esc(p.scene)}">
         ${plate(p.emoji)}
         <h1 class="en" lang="en" tabindex="-1">${esc(p.en)}</h1>
-        <p class="kana">${esc(p.kana)}</p>
+        ${kanaLine(p)}
         <p class="ja">${esc(p.ja)}</p>
       </div>
       <div class="actions">
@@ -277,11 +353,61 @@
       ${askBox}`, `<div class="choices">${choices}</div>`);
   }
 
-  // まだ作っていない画面（このあとのステップで作る）
-  function viewSoon(icon, title) {
+  // ---------- せっていの画面 ----------
+
+  // せっていの メニュー：3つ。いまの せっていも 出す
+  function viewPrefs() {
+    const items = PREF_SCREENS.map((item) => `
+      <button type="button" class="btn phrase pref-item" data-go="prefs-${item.key}">
+        ${plate(item.emoji)}
+        <span class="phrase-text">
+          <span class="pref-name">${esc(item.ja)}</span>
+          <span class="ja">いま：${esc(findOption(item.key, prefs[item.key]).ja)}</span>
+        </span>
+      </button>`).join("");
     return `
-      <h1 tabindex="-1">${plate(icon)}<span>${esc(title)}</span></h1>
-      <p class="soon">${emoji("🚧")}<span>いま つくって います</span></p>`;
+      <h1 tabindex="-1">${plate("⚙️")}<span>せってい</span></h1>
+      <p class="lead">${emoji("👇")}<span>なにを かえる？</span></p>
+      <div class="pref-list">${items}</div>`;
+  }
+
+  // みほんの カード（👋 Hello!）：もじの おおきさ と カタカナ よみ が、カードで どう みえるか
+  // （data/phrases.js から hello を けしても こわれないように、ないときは 1まいめの カード）
+  function sampleCard() {
+    const p = findPhrase("hello") || PHRASES[0];
+    return `
+      <p class="lead">${emoji("📇")}<span>カードは こう みえます</span></p>
+      <div class="card-face sample scene-${esc(p.scene)}">
+        ${plate(p.emoji)}
+        <p class="card-en en" lang="en">${esc(p.en)}</p>
+        ${kanaLine(p)}
+        <p class="ja">${esc(p.ja)}</p>
+      </div>`;
+  }
+
+  // せっていの 1つの画面：えらぶ ボタン（2つか3つ）。えらんでいる ものには ✅ と 太い わく。
+  // おすと すぐに かわって、保存される（「ほぞん」ボタンは ない）
+  function viewPrefScreen(item) {
+    const head = `<h1 tabindex="-1">${plate(item.emoji)}<span>${esc(item.ja)}</span></h1>`;
+    if (item.key === "speed" && !speech.available) return head + noVoiceNote();
+    const options = PREF_OPTIONS[item.key].map((o) => {
+      const on = prefs[item.key] === o.value;
+      // もじの おおきさ の 絵は、その 大きさの「あ」
+      const pic = item.key === "size"
+        ? `<span class="plate glyph glyph-${esc(o.value)}" aria-hidden="true">あ</span>`
+        : plate(o.pic);
+      return `
+        <button type="button" class="btn option${on ? " is-on" : ""}" data-pref="${item.key}" data-value="${esc(o.value)}" aria-pressed="${on}"${on ? " data-focus" : ""}>
+          ${pic}<span class="option-name">${esc(o.ja)}</span>
+          <span class="option-mark">${on ? emoji("✅") : ""}</span>
+        </button>`;
+    }).join("");
+    const lead = item.key === "speed"
+      ? `<p class="lead">${emoji("👇")}<span>おして きいて みよう</span></p>`
+      : `<p class="lead">${emoji("👇")}<span>どれに する？</span></p>`;
+    return `${head}${lead}
+      <div class="options">${options}</div>
+      ${item.key === "speed" ? "" : sampleCard()}`;
   }
 
   // ---------- 画面の名前 → 中身と「もどる」先 ----------
@@ -296,7 +422,12 @@
       return { view: viewHome, parent: null, title: "" };
     }
     if (name === "prefs") {
-      return { view: () => viewSoon("⚙️", "せってい"), parent: "home", title: "せってい" };
+      return { view: viewPrefs, parent: "home", title: "せってい" };
+    }
+    for (const item of PREF_SCREENS) {
+      if (name === "prefs-" + item.key) {
+        return { view: () => viewPrefScreen(item), parent: "prefs", title: item.ja };
+      }
     }
     for (const s of SCENES) {
       if (name === s.id) {
@@ -457,13 +588,17 @@
   }
 
   // おなじ画面のまま、中身だけ かえる（れんしゅうで、答えを えらんだとき など）
-  function update() {
+  // keepScroll：スクロールの いちは そのままにして、えらんだ ボタンが 見えるようにする（せってい）
+  function update(keepScroll) {
     const route = findRoute(currentName());
     if (!route) return;
     screenEl.innerHTML = route.view();
-    window.scrollTo(0, 0);
+    if (!keepScroll) window.scrollTo(0, 0);
     const target = screenEl.querySelector("[data-focus]") || screenEl.querySelector("h1");
-    if (target) target.focus({ preventScroll: true });
+    if (target) {
+      target.focus({ preventScroll: true });
+      if (keepScroll) target.scrollIntoView({ block: "nearest" });
+    }
     lockUntil = Date.now() + LOCK_MS;
   }
 
@@ -483,12 +618,15 @@
   //   data-say="id"    … 英語を読む。data-slow があれば、ゆっくり（カード1まい）
   //   data-practice    … れんしゅう：start（はじめる）・say（読む）・next（つぎへ）・again（もういちど）
   //   data-choice="id" … れんしゅう：答えを えらぶ
+  //   data-pref="key"  … せってい：data-value に かえる
   document.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-go], [data-card], [data-say], [data-practice], [data-choice]");
+    const button = event.target.closest("[data-go], [data-card], [data-say], [data-practice], [data-choice], [data-pref]");
     if (!button || isLocked()) return;
     const data = button.dataset;
     if (data.practice || data.choice) {
       onPractice(data);
+    } else if (data.pref) {
+      onPref(data.pref, data.value);
     } else if (data.go) {
       go(data.go);
     } else if (data.card) {
@@ -529,6 +667,18 @@
       update();
       speech.speak(answer.en);
     }
+  }
+
+  // せっていの ボタン：すぐに かえて、保存する
+  function onPref(key, value) {
+    if (!findOption(key, value)) return;
+    prefs[key] = value;
+    savePrefs();
+    applyPrefs();
+    update(true);
+    // こえの はやさ：えらんだ 速さで、みほんの 英語を読む（「Just a moment, please.」は
+    // 「Hello!」より 長いので、速さの ちがいが わかりやすい。ないときは 1まいめの カード）
+    if (key === "speed") speech.speak((findPhrase("moment") || PHRASES[0]).en);
   }
 
   backBtn.addEventListener("click", () => {

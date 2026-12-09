@@ -40,12 +40,15 @@
   --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
-/* 文字の大きさ：ブラウザの標準（16px）の 1.5 倍 = 24px。
-   ステップ6で「せってい」から3段階に変えられるようにする */
+/* 文字の大きさ：ブラウザの標準（16px）の 1.5 倍 = 24px（ふつう）。
+   「せってい」で かえられる：おおきい 28px・とても おおきい 32px（js/app.js が html に data-size を つける）。
+   ほかの 大きさは rem（この 大きさの 何倍か）で 書いてあるので、いっしょに 大きくなる */
 html {
   font-size: 150%;
   border-top: 4px solid var(--gold); /* いちばん上の、細い金色の線 */
 }
+html[data-size="l"] { font-size: 175%; }
+html[data-size="xl"] { font-size: 200%; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -205,7 +208,8 @@ h1 .plate .emoji { font-size: 1.05em; }
 .tiles {
   display: grid;
   gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  /* 1れつの はば：ふつう では 280px。文字を 大きくすると、いっしょに ひろくなる */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(280rem / 24)), 1fr));
 }
 .tile {
   flex-direction: column;
@@ -263,7 +267,8 @@ h1 .plate .emoji { font-size: 1.05em; }
 .cards {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  /* 1れつの はば：ふつう では 300px。文字を 大きくすると、いっしょに ひろくなる */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300rem / 24)), 1fr));
 }
 .phrase {
   justify-content: flex-start;
@@ -309,10 +314,12 @@ h1 .plate .emoji { font-size: 1.05em; }
 }
 .card-face .plate { width: 3.6em; height: 3.6em; }
 .card-face .plate .emoji { font-size: 2.2em; }
-.card-face h1 {
+.card-face h1,
+.card-face .card-en {
   display: block;
   margin: 0.4em 0 0;
   font-family: var(--font-en);
+  font-weight: 700;
   /* せまいスマホでは、ことばの途中で切れないように、少し小さくする */
   font-size: min(1.6rem, 11vw);
   line-height: 1.25;
@@ -547,8 +554,67 @@ h1 .plate .emoji { font-size: 1.05em; }
 }
 .stamp-big .emoji { font-size: 2.2em; }
 
-/* まだ作っていない画面と、おしらせ（声が出ない、など） */
-.soon,
+/* ---------- せってい ---------- */
+.pref-list,
+.options {
+  display: grid;
+  gap: 12px;
+}
+.pref-name {
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+}
+
+/* えらぶ ボタン：絵・ことば・しるし。えらんでいる ものは ✅ と 太い わく（色だけで わけない） */
+.option {
+  justify-content: flex-start;
+  gap: 0.6em;
+  min-height: 4.2rem;
+  padding: 0.5rem 0.9rem;
+  text-align: left;
+  /* えらんだあと、この ボタンが 見えるように もどすとき、上の もどる・ホームの 下に くるように */
+  scroll-margin-top: 110px;
+  scroll-margin-bottom: 16px;
+}
+.option .plate { width: 2.2rem; height: 2.2rem; }
+.option .plate .emoji { font-size: 1.3em; }
+.option-name { flex: 1; min-width: 0; }
+/* しるし：えらんでいない ものは、からの 丸 */
+.option-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+}
+.option-mark .emoji { font-size: 1.2em; }
+.option.is-on { box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+.option.is-on:active { box-shadow: 0 0 0 2px var(--ink), var(--shadow-press); }
+.option.is-on .option-name {
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+}
+.option.is-on .option-mark { border-color: transparent; }
+
+/* もじの おおきさ の 絵：「あ」を、ほんとうの 大きさで 出す（せっていで かわらない） */
+.glyph {
+  font-family: var(--font-ja-bold);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.glyph-m  { font-size: 24px; }
+.glyph-l  { font-size: 28px; }
+.glyph-xl { font-size: 32px; }
+
+/* みほんの カード：カード1まいと おなじ 見た目。絵は 少し 小さく */
+.sample { margin-top: 0; }
+.sample .plate { width: 2.6em; height: 2.6em; }
+.sample .plate .emoji { font-size: 1.6em; }
+
+/* おしらせ（声が出ない、など） */
 .note {
   display: flex;
   align-items: center;
@@ -559,7 +625,6 @@ h1 .plate .emoji { font-size: 1.05em; }
   border: 2px dashed var(--ink-soft);
   border-radius: var(--radius);
 }
-.soon .emoji,
 .note .emoji { font-size: 1.5em; }
 .note { margin-top: 18px; }
 
@@ -591,22 +656,28 @@ h1 .plate .emoji { font-size: 1.05em; }
 /* スマホを横にしたとき（高さが少ない）：
    みせる の「よみあげる」ボタンを 右に置いて、英語の わくを 高さいっぱいに使う */
 @media (orientation: landscape) and (max-height: 500px) {
-  .topbar-inner { padding-block: 6px; }
+  .topbar-inner { padding-block: 4px; }
   .show { flex-direction: row; }
   .show-say { flex: none; flex-direction: column; padding-inline: 0.8rem; }
   .show-box { padding: 0.6rem; }
   .show-inner { gap: 0.3rem; }
-  .screen { padding-top: 12px; }
+  .screen { padding-top: 8px; }
   /* れんしゅう：上の部分を 左、下の部分（おす ボタン）を 右に ならべる */
   .practice {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
+    /* 左を 少し ひろく：「もういちど きいてみよう」が 1行に おさまるように */
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 20px;
     align-items: start;
   }
   .practice-top { grid-column: 1; grid-row: 1 / span 2; }
   .practice-bottom { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .practice .actions:first-child { margin-top: 0; }
+  /* iPhone SE を 横にしたとき（見える高さ 約320px）にも おさまるように、すきまを 少し へらす */
+  .practice h1 { margin-bottom: 4px; }
+  .practice .dots { margin-bottom: 8px; }
+  .ask { letter-spacing: 0; }
+  .choices { gap: 8px; }
   /* できた！：つぎへ は 左（できた！の下）、正解の カードは 右 */
   .practice-right .practice-top { grid-row: 1; }
   .practice-right .practice-bottom { display: contents; }
@@ -618,11 +689,80 @@ h1 .plate .emoji { font-size: 1.05em; }
   .stamp-big .emoji { font-size: 1.8em; }
 }
 
-/* とても せまいスマホ（はば360px未満）：シーンの名前が、ボタンに おさまるようにする */
+/* とても せまいスマホ（はば360px未満）：シーンの名前や カードの ことばが、ボタンに おさまるようにする */
 @media (max-width: 359px) {
   .tiles-scenes { gap: 10px; }
+  .cards .phrase { gap: 0.5em; padding-inline: 0.6rem; }
+  .cards .phrase .plate { width: 2em; height: 2em; }
+  .cards .phrase .plate .emoji { font-size: 1.2em; }
   .tiles-scenes .tile { font-size: 1.05rem; letter-spacing: 0; }
   .listen .btn { flex-direction: column; gap: 0.1em; padding-block: 0.3rem; }
   .listen .emoji { font-size: 1.1em; }
   .ask { letter-spacing: 0; }
+}
+
+/* ---------- 文字を 大きく したとき（おおきい・とても おおきい）の スマホ ----------
+   ボタンの中の 文字が はみ出したり、ことばの とちゅうで 切れたり しないように、ならべ方を かえる。
+   スマホを 横にしたときも おなじ。ふつう の大きさでは、なにも かわらない */
+@media (max-width: 699px), (orientation: landscape) and (max-height: 500px) {
+  /* もどる・ホーム：すきまを へらす。とても せまい 画面では、文字を 少し 小さくする（24px より 小さくは ならない） */
+  .big .topbar-inner { padding-inline: 10px; gap: 8px; }
+  .big .nav-btn {
+    gap: 0.25em;
+    padding-inline: 0.45em 0.55em;
+    font-size: min(1rem, calc((100vw - 36px) / 11));
+  }
+  /* 見出し：いちばん 長い ことば（5文字）が、絵の よこに おさまる 大きさまで（アプリの名前は べつ） */
+  .big h1:not(.home-title) { font-size: min(1.5rem, calc((100vw - 32px) / 7.6)); }
+  /* 大きな絵のボタン：1れつ。絵は 文字の よこ */
+  .big .tiles { grid-template-columns: 1fr; gap: 12px; }
+  .big .tile {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5em;
+    min-height: 4.4rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 1.2rem;
+    text-align: left;
+  }
+  .big .tile .plate { width: 1.6em; height: 1.6em; }
+  .big .tile .plate .emoji { font-size: 1.05em; }
+  /* カード・えらぶ ボタン・せっていの メニュー：絵を 上に、文字を 下に（文字の はばを ひろくする） */
+  .big .phrase {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3em;
+    padding: 0.6rem 0.8rem;
+  }
+  .big .phrase .plate { width: 1.8em; height: 1.8em; }
+  .big .phrase .plate .emoji { font-size: 1.1em; }
+  .big .phrase-text { align-self: stretch; }
+  /* せっていの えらぶ ボタン：絵と しるしを 上に、ことばを 下に */
+  .big .option {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "pic . mark" "name name name";
+    align-items: center;
+    gap: 0.3em 0;
+    padding: 0.6rem 0.8rem;
+  }
+  .big .option .plate { grid-area: pic; width: 1.8rem; height: 1.8rem; }
+  .big .option-name { grid-area: name; }
+  .big .option-mark { grid-area: mark; }
+  /* きく・ゆっくり：絵を 文字の 上に */
+  .big .listen .btn { flex-direction: column; gap: 0.1em; padding-block: 0.3rem; }
+  .big .listen .emoji { font-size: 1.1em; }
+  /* カード1まい・みほん：わくの 中の すきまを へらして、英語が ことばの とちゅうで 切れないように */
+  .big .card-face { padding-inline: 0.6rem; }
+  .big .card-face h1,
+  .big .card-face .card-en { font-size: min(1.6rem, 10vw); }
+}
+
+/* 文字を 大きく したときの、とても せまい スマホ（はば360px未満） */
+@media (max-width: 359px) {
+  .big .card-face .ja { font-size: 1rem; letter-spacing: 0; }
+  .big .stamp { font-size: 1.4rem; }
+  .big .listen { grid-template-columns: 1fr; }
+  .big .listen .btn { flex-direction: row; gap: 0.3em; }
+  .big .tile { flex-direction: column; justify-content: center; text-align: center; }
 }
