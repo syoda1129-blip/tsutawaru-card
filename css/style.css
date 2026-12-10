@@ -173,19 +173,19 @@ h1 .plate .emoji { font-size: 1.05em; }
 /* ホームの アプリの名前：iPhone の文字でも 1行に おさまるように、せまい画面では 少し小さくする */
 .home-title { font-size: min(1.5rem, calc((100vw - 32px) / 10.2)); }
 
-/* ホームのロゴ：藍色の四角に、ふきだし */
+/* ホームのロゴ：アプリのアイコンと同じ絵（img/icon.svg）。
+   台の色に とけこまないように、うすい ふちと、やわらかい かげを つける */
 .logo {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 1.7em;
   height: 1.7em;
-  border-radius: 0.5em;
-  background: var(--accent);
+  border-radius: 21.875%; /* 絵の 角の 丸み（512 の うち 112）と そろえる */
+  box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(35, 33, 30, 0.14);
 }
-.logo .emoji {
-  font-size: 0.95em;
-  color: #FFFFFF; /* 色なしの絵文字で表示される端末でも、藍色の上で見えるように */
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .lead {

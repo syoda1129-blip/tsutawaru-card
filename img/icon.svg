@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- つたわるカード の アイコン。このアプリの ために 描いた 絵（ほかの 素材は 使っていない）。くわしくは img/README.md -->
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.15" r="0.9">
+      <stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#E9E2D3"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="rotate(-11 210 262)"><rect x="92" y="112" width="236" height="300" rx="34" fill="#FFFFFF" stroke="#23211E" stroke-width="13"/></g>
+  <rect x="190" y="118" width="236" height="300" rx="34" fill="#23211E" opacity="0.12" transform="translate(6 10)"/>
+  <rect x="178" y="106" width="236" height="300" rx="34" fill="#FFFFFF" stroke="#23211E" stroke-width="13"/>
+  <circle cx="296" cy="196" r="62" fill="#E4E9F1"/>
+  <path d="M 274 160 H 314 A 20 20 0 0 1 334 180 V 198 A 20 20 0 0 1 314 218 H 284 L 262 246 L 270 218 H 274 A 20 20 0 0 1 254 198 V 180 A 20 20 0 0 1 274 160 Z" fill="#2E4A7A"/>
+  <circle cx="274" cy="189" r="7.5" fill="#FFFFFF"/><circle cx="294" cy="189" r="7.5" fill="#FFFFFF"/><circle cx="314" cy="189" r="7.5" fill="#FFFFFF"/>
+  <rect x="226" y="284" width="140" height="24" rx="12" fill="#23211E"/>
+  <rect x="216" y="328" width="160" height="7" rx="3.5" fill="#B8955A"/>
+  <rect x="240" y="352" width="112" height="19" rx="9.5" fill="#8C857A"/>
+</svg>

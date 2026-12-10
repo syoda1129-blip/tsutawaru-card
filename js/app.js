@@ -10,6 +10,17 @@
 (function () {
   "use strict";
 
+  // Android の「ホーム画面に追加」で使う、アプリの名前とアイコンの設定（manifest.webmanifest）。
+  // インターネットで開いたときだけ読みこむ。ファイルを直接ひらいたとき（ダブルクリック）は、
+  // ブラウザが読みこみを止めて、エラーが出るため。
+  // 設定の display は "browser"：Android では、ホーム画面から開いても、今までどおりブラウザの中で開く
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    const manifest = document.createElement("link");
+    manifest.rel = "manifest";
+    manifest.href = "manifest.webmanifest";
+    document.head.appendChild(manifest);
+  }
+
   const screenEl = document.getElementById("screen");
   const topbarEl = document.getElementById("topbar");
   const backBtn = document.getElementById("btn-back");
@@ -133,7 +144,7 @@
       </button>`).join("");
 
     return `
-      <h1 class="home-title" tabindex="-1"><span class="logo">${emoji("💬")}</span><span>つたわる カード</span></h1>
+      <h1 class="home-title" tabindex="-1"><span class="logo"><img src="img/icon.svg" alt=""></span><span>つたわる カード</span></h1>
       <p class="lead">${emoji("👇")}<span>どこで つかう？</span></p>
       <div class="tiles tiles-scenes">${tiles}</div>
       <div class="sub-actions">
