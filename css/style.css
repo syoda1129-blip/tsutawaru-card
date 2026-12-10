@@ -14,7 +14,8 @@
    unicode-range：このフォントに入っている字の番号（fonts/README.md と同じにする）。
    ほかの字は、つぎのフォントで出す。
    font-display: fallback：読みこみに時間がかかるときは、はじめは ほかのフォントで出す。
-   2回目からは、ブラウザにのこっているので、すぐに UD フォントで出る */
+   3秒いないに 読みこめたら、UD フォントに かわる。
+   2回目からは、ブラウザに のこった フォントを使う（すぐに使えるかは、公開先の キャッシュの 設定で きまる） */
 @font-face {
   font-family: "Tsutawaru UD";
   src: url("../fonts/biz-udpgothic-400.woff2") format("woff2");
