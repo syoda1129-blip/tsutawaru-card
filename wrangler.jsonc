@@ -1,0 +1,14 @@
+// Cloudflare への説明書（Workers の静的アセット）。くわしくは CLAUDE.md の「公開」
+// このフォルダのファイルを、そのままインターネットに出す（ビルドはしない）。
+// 出さないファイルは .assetsignore に、ブラウザへのおねがいは _headers に書く
+{
+  // アプリの名前。公開ページの URL（https://tsutawaru-card.〇〇.workers.dev）にもなる。
+  // Cloudflare の画面で決める名前と、同じにする
+  "name": "tsutawaru-card",
+  // Cloudflare のしくみの、どの日の版にあわせるか
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    // 出すフォルダ：このフォルダ全体（index.html があるところ）
+    "directory": "."
+  }
+}

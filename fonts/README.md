@@ -72,3 +72,8 @@ pyftsubset BIZUDPGothic-Regular.ttf \
 太字は、`BIZUDPGothic-Bold.ttf` から `biz-udpgothic-700.woff2` を作ります（ほかは同じ）。
 
 字を足したときは、css/style.css の `@font-face` の `unicode-range` も、同じ番号にそろえます。
+
+公開したサイトでは、フォントがブラウザに30日のこります（_headers）。
+作りなおしたフォントは、ファイル名をかえます（例：`biz-udpgothic-400-v2.woff2`）。
+css/style.css の `@font-face` の `url(...)` も、新しい名前にします。
+同じ名前のままだと、前のフォントを使いつづける人が出るためです。

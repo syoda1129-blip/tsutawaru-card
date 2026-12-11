@@ -1,0 +1,20 @@
+# ブラウザへのおねがい：Cloudflare が、ファイルをわたすときにつける。くわしくは CLAUDE.md の「公開」
+# 書き方：1行目に、どのファイルにつけるか（/* は、ぜんぶのファイル）。
+#         つぎの行から、字下げして「名前: 中身」を書く
+
+# ぜんぶのファイル
+#   Content-Security-Policy：このサイトのファイルだけを使う。外のサイトへの送信や読みこみは、ブラウザが止める。
+#                            ほかのサイトの中に、このアプリをうめこませない（frame-ancestors）
+#   X-Content-Type-Options：ファイルの種類を、ブラウザにかってに決めさせない
+#   Referrer-Policy：ほかのサイトへ移るとき、どこから来たかを知らせない
+#   X-Robots-Tag：検索サイトに出さない（ためしているあいだ）。出すときは、この行をけす
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+
+# フォント：30日、ブラウザにのこす（2回目から、すぐ UD フォントで出る）。
+#   フォントを入れかえるときは、ファイル名もかえる（fonts/README.md）
+/fonts/*
+  Cache-Control: public, max-age=2592000

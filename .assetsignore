@@ -1,0 +1,11 @@
+# インターネットに出さないファイル（Cloudflare に送らない）。書き方は .gitignore と同じ
+# 設計メモ
+CLAUDE.md
+# 公開の設定のファイル（_headers は、Cloudflare が自分で読んで、出さない）
+wrangler.jsonc
+.assetsignore
+# git と、道具が作るフォルダ
+.git
+.gitignore
+.wrangler
+node_modules
